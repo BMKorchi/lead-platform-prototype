@@ -1,131 +1,226 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Lead Management Platform Prototype</title>
+  <title>LMP Prototype V3</title>
   <style>
-    body { font-family: Arial; background:#f4f6f9; margin:0; }
-    header { background:#1E3A8A; color:white; padding:15px; }
+    body { font-family: Arial; margin:0; background:#f4f6f9; }
+    header { background:#1E3A8A; color:white; padding:15px; display:flex; justify-content:space-between; }
+    button { margin:5px; padding:8px 12px; border:none; cursor:pointer; }
+    .nav button { background:#0EA5E9; color:white; }
+
     .container { padding:20px; }
-    .card { background:white; padding:15px; margin:10px; border-radius:8px; display:inline-block; width:200px; }
-    .status { padding:10px; margin:10px; border-radius:6px; display:inline-block; cursor:pointer; }
-    .blue { background:#0EA5E9; color:white; }
-    .green { background:#22C55E; color:white; }
-    .grey { background:#9CA3AF; color:white; }
-    table { width:100%; background:white; border-collapse:collapse; }
-    td, th { padding:10px; border-bottom:1px solid #ddd; }
-    .hidden { display:none; }
-    .panel {
-      position:fixed; right:0; top:0; width:300px;
-      height:100%; background:white; border-left:2px solid #ddd;
-      padding:20px; display:none;
+
+    .card {
+      background:white;
+      padding:15px;
+      margin:10px;
+      border-radius:8px;
+      display:inline-block;
+      width:200px;
     }
-    button { padding:8px 12px; background:#1E3A8A; color:white; border:none; cursor:pointer; }
+
+    table {
+      width:100%;
+      background:white;
+      border-collapse:collapse;
+    }
+
+    td, th {
+      padding:10px;
+      border-bottom:1px solid #ddd;
+    }
+
+    .status {
+      padding:5px 10px;
+      border-radius:20px;
+      color:white;
+      font-size:12px;
+    }
+
+    .new { background:#0EA5E9; }
+    .contacting { background:#6366F1; }
+    .planned { background:#f59e0b; }
+    .completed { background:#22C55E; }
+
+    .hidden { display:none; }
+
+    .timeline {
+      background:white;
+      padding:15px;
+      border-radius:8px;
+      margin-top:10px;
+    }
+
+    .slot {
+      display:inline-block;
+      padding:12px;
+      margin:5px;
+      background:#22C55E;
+      color:white;
+      cursor:pointer;
+      border-radius:5px;
+    }
+
+    select {
+      margin-top:10px;
+      padding:5px;
+    }
   </style>
 </head>
 
 <body>
 
 <header>
-  <h2>Lead Management Platform</h2>
-  <button onclick="show('dashboard')">Dashboard</button>
-  <button onclick="show('journey')">Journey Builder</button>
-  <button onclick="show('leads')">Leads</button>
+  <div><b>LMP V3 — Demo</b></div>
+  <div class="nav">
+    <button onclick="show('dashboard')">Dashboard</button>
+    <button onclick="show('leads')">Leads</button>
+    <button onclick="show('scheduler')">Scheduler</button>
+  </div>
 </header>
 
 <div class="container">
 
 <!-- DASHBOARD -->
 <div id="dashboard">
-  <h3>Dashboard</h3>
-  <div class="card">Leads Today: 1245</div>
-  <div class="card">Contact Rate: 68%</div>
-  <div class="card">RDV: 420</div>
-  <div class="card">Conversion: 18%</div>
+  <h2>Dashboard</h2>
+  <div class="card">Leads: <span id="leadCount">2</span></div>
+  <div class="card">Planned RDVs: <span id="rdvCount">1</span></div>
+  <div class="card">Converted: 0</div>
 </div>
 
-<!-- JOURNEY BUILDER -->
-<div id="journey" class="hidden">
-  <h3>Journey Builder</h3>
-
-  <div class="status blue" onclick="openPanel('NEW')">NEW</div>
-  →
-  <div class="status blue" onclick="openPanel('CONTACTING')">CONTACTING</div>
-  →
-  <div class="status green" onclick="openPanel('QUALIFIED')">QUALIFIED</div>
-  →
-  <div class="status green" onclick="openPanel('PLANNED')">PLANNED</div>
-
-  <br><br>
-
-  <div class="status grey" onclick="openPanel('UNREACHABLE')">UNREACHABLE</div>
-  <div class="status grey" onclick="openPanel('NOT INTERESTED')">NOT INTERESTED</div>
-</div>
-
-<!-- LEADS LIST -->
+<!-- LEADS -->
 <div id="leads" class="hidden">
-  <h3>Leads</h3>
+  <h2>Leads</h2>
 
   <table>
     <tr>
-      <th>Name</th><th>City</th><th>Source</th><th>Status</th>
+      <th>Name</th><th>City</th><th>Status</th><th>RDV</th>
     </tr>
-    <tr onclick="openLead()">
-      <td>Ahmed</td><td>Casablanca</td><td>Publicis</td><td>NEW</td>
-    </tr>
+    <tbody id="leadTable"></tbody>
   </table>
 </div>
 
 <!-- LEAD DETAIL -->
 <div id="leadDetail" class="hidden">
-  <h3>Lead Detail</h3>
-  <p><b>Name:</b> Ahmed</p>
-  <p><b>Phone:</b> 0600000000</p>
+  <h2>Lead Detail</h2>
 
-  <h4>Timeline</h4>
-  <ul>
-    <li>Lead created</li>
-    <li>Call attempt 1 - failed</li>
-    <li>Call attempt 2 - success</li>
-    <li>RDV scheduled</li>
-  </ul>
+  <p><b>Name:</b> <span id="ldName"></span></p>
+  <p><b>City:</b> <span id="ldCity"></span></p>
+  <p><b>Status:</b> <span id="ldStatus"></span></p>
 
-  <button onclick="backToLeads()">Back</button>
+  <button onclick="show('scheduler')">Book RDV</button>
+
+  <h3>Timeline</h3>
+  <div id="timeline" class="timeline"></div>
+
+  <button onclick="show('leads')">Back</button>
 </div>
 
+<!-- SCHEDULER -->
+<div id="scheduler" class="hidden">
+  <h2>RDV Scheduler</h2>
+
+  <label>Select iCoach:</label>
+  <select id="coach">
+    <option>Coach A</option>
+    <option>Coach B</option>
+  </select>
+
+  <h3>Select time:</h3>
+
+  <div class="slot" onclick="book('10:00')">10:00</div>
+  <div class="slot" onclick="book('12:00')">12:00</div>
+  <div class="slot" onclick="book('15:00')">15:00</div>
+  <div class="slot" onclick="book('18:00')">18:00</div>
+
+  <p id="confirmation"></p>
+
+  <button onclick="show('leads')">Back to Leads</button>
 </div>
 
-<!-- SIDE PANEL -->
-<div class="panel" id="panel">
-  <h3 id="panelTitle"></h3>
-
-  <p>Max attempts: <input type="number" value="3"></p>
-  <p>Delay (hours): <input type="number" value="2"></p>
-
-  <button onclick="closePanel()">Save</button>
 </div>
 
 <script>
+
+let leads = [
+  {
+    name: "Ahmed",
+    city: "Casablanca",
+    status: "NEW",
+    rdv: "",
+    timeline: ["Lead created"]
+  },
+  {
+    name: "Sara",
+    city: "Rabat",
+    status: "PLANNED",
+    rdv: "10 May 15:00",
+    timeline: ["Lead created", "Contacted", "RDV booked"]
+  }
+];
+
+let currentLead = 0;
+
 function show(page) {
   document.querySelectorAll(".container > div").forEach(d => d.classList.add("hidden"));
   document.getElementById(page).classList.remove("hidden");
 }
 
-function openPanel(name) {
-  document.getElementById("panelTitle").innerText = name;
-  document.getElementById("panel").style.display = "block";
+function renderLeads() {
+  let table = document.getElementById("leadTable");
+  table.innerHTML = "";
+
+  leads.forEach((lead, i) => {
+    table.innerHTML += `
+      <tr onclick="openLead(${i})">
+        <td>${lead.name}</td>
+        <td>${lead.city}</td>
+        <td><span class="status ${lead.status.toLowerCase()}">${lead.status}</span></td>
+        <td>${lead.rdv || "-"}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("rdvCount").innerText =
+    leads.filter(l => l.status === "PLANNED").length;
 }
 
-function closePanel() {
-  document.getElementById("panel").style.display = "none";
+function openLead(i) {
+  currentLead = i;
+
+  let l = leads[i];
+
+  document.getElementById("ldName").innerText = l.name;
+  document.getElementById("ldCity").innerText = l.city;
+  document.getElementById("ldStatus").innerText = l.status;
+
+  let timeline = document.getElementById("timeline");
+  timeline.innerHTML = "";
+
+  l.timeline.forEach(e => {
+    timeline.innerHTML += "<p>✅ " + e + "</p>";
+  });
+
+  show("leadDetail");
 }
 
-function openLead() {
-  show('leadDetail');
+function book(time) {
+  let lead = leads[currentLead];
+  let coach = document.getElementById("coach").value;
+
+  lead.rdv = "Booked at " + time + " with " + coach;
+  lead.status = "PLANNED";
+  lead.timeline.push("RDV booked at " + time + " with " + coach);
+
+  document.getElementById("confirmation").innerText =
+    "✅ RDV successfully booked!";
+
+  renderLeads();
 }
 
-function backToLeads() {
-  show('leads');
-}
+renderLeads();
+
 </script>
 
 </body>
