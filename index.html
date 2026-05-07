@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lead Management Platform Prototype</title>
+  <style>
+    body { font-family: Arial; background:#f4f6f9; margin:0; }
+    header { background:#1E3A8A; color:white; padding:15px; }
+    .container { padding:20px; }
+    .card { background:white; padding:15px; margin:10px; border-radius:8px; display:inline-block; width:200px; }
+    .status { padding:10px; margin:10px; border-radius:6px; display:inline-block; cursor:pointer; }
+    .blue { background:#0EA5E9; color:white; }
+    .green { background:#22C55E; color:white; }
+    .grey { background:#9CA3AF; color:white; }
+    table { width:100%; background:white; border-collapse:collapse; }
+    td, th { padding:10px; border-bottom:1px solid #ddd; }
+    .hidden { display:none; }
+    .panel {
+      position:fixed; right:0; top:0; width:300px;
+      height:100%; background:white; border-left:2px solid #ddd;
+      padding:20px; display:none;
+    }
+    button { padding:8px 12px; background:#1E3A8A; color:white; border:none; cursor:pointer; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>Lead Management Platform</h2>
+  <button onclick="show('dashboard')">Dashboard</button>
+  <button onclick="show('journey')">Journey Builder</button>
+  <button onclick="show('leads')">Leads</button>
+</header>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <h3>Dashboard</h3>
+  <div class="card">Leads Today: 1245</div>
+  <div class="card">Contact Rate: 68%</div>
+  <div class="card">RDV: 420</div>
+  <div class="card">Conversion: 18%</div>
+</div>
+
+<!-- JOURNEY BUILDER -->
+<div id="journey" class="hidden">
+  <h3>Journey Builder</h3>
+
+  <div class="status blue" onclick="openPanel('NEW')">NEW</div>
+  →
+  <div class="status blue" onclick="openPanel('CONTACTING')">CONTACTING</div>
+  →
+  <div class="status green" onclick="openPanel('QUALIFIED')">QUALIFIED</div>
+  →
+  <div class="status green" onclick="openPanel('PLANNED')">PLANNED</div>
+
+  <br><br>
+
+  <div class="status grey" onclick="openPanel('UNREACHABLE')">UNREACHABLE</div>
+  <div class="status grey" onclick="openPanel('NOT INTERESTED')">NOT INTERESTED</div>
+</div>
+
+<!-- LEADS LIST -->
+<div id="leads" class="hidden">
+  <h3>Leads</h3>
+
+  <table>
+    <tr>
+      <th>Name</th><th>City</th><th>Source</th><th>Status</th>
+    </tr>
+    <tr onclick="openLead()">
+      <td>Ahmed</td><td>Casablanca</td><td>Publicis</td><td>NEW</td>
+    </tr>
+  </table>
+</div>
+
+<!-- LEAD DETAIL -->
+<div id="leadDetail" class="hidden">
+  <h3>Lead Detail</h3>
+  <p><b>Name:</b> Ahmed</p>
+  <p><b>Phone:</b> 0600000000</p>
+
+  <h4>Timeline</h4>
+  <ul>
+    <li>Lead created</li>
+    <li>Call attempt 1 - failed</li>
+    <li>Call attempt 2 - success</li>
+    <li>RDV scheduled</li>
+  </ul>
+
+  <button onclick="backToLeads()">Back</button>
+</div>
+
+</div>
+
+<!-- SIDE PANEL -->
+<div class="panel" id="panel">
+  <h3 id="panelTitle"></h3>
+
+  <p>Max attempts: <input type="number" value="3"></p>
+  <p>Delay (hours): <input type="number" value="2"></p>
+
+  <button onclick="closePanel()">Save</button>
+</div>
+
+<script>
+function show(page) {
+  document.querySelectorAll(".container > div").forEach(d => d.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+}
+
+function openPanel(name) {
+  document.getElementById("panelTitle").innerText = name;
+  document.getElementById("panel").style.display = "block";
+}
+
+function closePanel() {
+  document.getElementById("panel").style.display = "none";
+}
+
+function openLead() {
+  show('leadDetail');
+}
+
+function backToLeads() {
+  show('leads');
+}
+</script>
+
+</body>
+</html>
